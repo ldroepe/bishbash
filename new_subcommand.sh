@@ -83,6 +83,7 @@ ${fn_header}_parse_args() {
 do_${fn_header}() {
     ${fn_header}_parse_args \$@
 }
+
 EOT
 }
 
@@ -140,6 +141,7 @@ ${fn_header}_parse_args() {
 do_${fn_header}() {
     ${fn_header}_parse_args \$@
 }
+
 EOT
 }
 
