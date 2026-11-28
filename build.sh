@@ -19,7 +19,7 @@ add_prefix() {
 }
 
 supported_subcommands() {
-    ls ${1}/*.sh | xargs basename -a -s .sh
+    ls ${1}/*.sh | xargs basename -a -s .sh | paste -sd ' '
 }
 
 add_supported_subcommands() {

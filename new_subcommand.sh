@@ -128,7 +128,7 @@ ${fn_header}_parse_args() {
             exit 0
             ;;
         *)
-            if grep -w -q "\$1" <<< "\$${subcmd_list}[@]}"; then
+            if grep -w -q "\$1" <<< "\${${subcmd_list}[@]}"; then
                 CURRENT_SUBCOMMAND="\$1"
                 shift # past subcommand
                 do_${fn_header}_\${CURRENT_SUBCOMMAND} \$@
