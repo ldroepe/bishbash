@@ -15,8 +15,47 @@ SYNOPSIS
 
 DESCRIPTION
     
-    ${ME} generates a template for a new subcommand in the CLI that you're
-    currently writing
+    ${ME} generates templates for a new subcommand in the CLI that you're
+    currently writing.
+
+    This script will create the \`subcmds\` directory, which will house all
+    subcommands of the CLI, which implements functionality of that CLI. If a 
+    subcommand itself has subcommands, it will also create the necessary holding
+    directories for those subcommands as well.
+
+USAGE
+    
+    If parent subcommands are provided as command line arguments, then the
+    subcommand that is being generated will be considered to be a child
+    subcommand of the listed parent subcommands. Parent subcommands are listed
+    from root to leaf.
+
+EXAMPLES
+    
+    ${ME} first
+        
+        Creates the \`subcmds/first.sh\` script to implement the \`first\`
+        subcommand
+
+    ${ME} second first
+        
+        Creates the \`subcmds/first.sh\` script as a parent subcommand, creates
+        the \`subcmds/first.d/second.sh\` script as the child subcommand of
+        the \`first\` subcommand.
+
+        This command indicates that \`cli first second\` should be a valid
+        invocation of the CLI
+
+    ${ME} third first second
+        
+        Creates the \`subcmds/first.sh\` script as a grandparent subcommand, 
+        creates the \`subcmds/first.d/second.sh\` script as a parent subcommand,
+        and finally, creates the \`subcmds/first.d/second.d/third.sh\` child
+        subcommand, to implement the functionality for the \`third\` subcommand.
+
+        This command indicates that \`cli first second third\` should be a valid
+        invocation of the CLI
+
 EOF
 }
 
