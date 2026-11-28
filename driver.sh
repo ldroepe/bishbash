@@ -31,7 +31,7 @@ parse_args() {
             if grep -w -q "$1" <<< "${SUPPORTED_SUBCOMMANDS[@]}"; then
                 CURRENT_SUBCOMMAND="$1"
                 shift # past subcommand
-                do_${CURRENT_SUBCOMMAND}
+                do_${CURRENT_SUBCOMMAND} $@
                 exit $?
             fi
 

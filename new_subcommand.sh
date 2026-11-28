@@ -68,7 +68,7 @@ ${fn_header}_parse_args() {
                 exit 0
                 ;;
             *)
-                error "${subcommand}" "unrecognized argument \`\$1\`"
+                error "${subcommand}" "unrecognized argument \\\`\$1\\\`"
                 ;;
         esac
     done
@@ -83,7 +83,6 @@ EOT
 
 driver_template_callback() {
 
-    #local chain_without_child="${fn_header%_*}"
     local subcmd_list="${fn_header^^}_SUPPORTED_SUBCOMMANDS"
 
     cat >$filename <<EOT
@@ -126,7 +125,7 @@ ${fn_header}_parse_args() {
                 exit 0
                 ;;
             *)
-                error "${subcommand}" "unrecognized argument \`\$1\`"
+                error "${subcommand}" "unrecognized argument \\\`\$1\\\`"
                 ;;
         esac
     done

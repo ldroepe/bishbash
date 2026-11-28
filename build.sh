@@ -9,6 +9,15 @@ add_shebang() {
     echo "" >> $EXE_NAME
 }
 
+add_utils() {
+    cat ${PWD}/utils.sh >> $EXE_NAME
+}
+
+add_prefix() {
+    add_shebang
+    add_utils
+}
+
 supported_subcommands() {
     ls ${1}/*.sh | xargs basename -a -s .sh
 }
@@ -65,6 +74,10 @@ add_driver() {
     cat "${PWD}/driver.sh" >> $EXE_NAME
 }
 
+add_postfix() {
+    add_driver
+}
+
 finalize() {
     chmod +x $EXE_NAME
 }
@@ -73,9 +86,9 @@ main() {
 
     [[ -f $EXE_NAME ]] && rm $EXE_NAME
 
-    add_shebang
+    add_prefix
     depth_first_build "${SUBCOMMAND_ROOT_DIR}"
-    add_driver
+    add_postfix
 
     finalize
 }
