@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+
+ME=${0##*/} # strip paths
+ME=${ME%.*} # strip file extension
+
+source ./utils.sh
+
+error() {
+    local header="error: ${ME}:"
+    echo "${header} $1" >&2
+    exit 1
+}
+
+help() {
+    cat <<EOF
+${ME} - generate a new subcommand template
+
+SYNOPSIS
+    
+    ${ME} subcommand [parent-subcommand...]
+
+DESCRIPTION
+    
+    ${ME} generates a template for a new subcommand in the CLI that you're
+    currently writing
+EOF
+}
+
+parse_args() {
+
+    [[ $# -lt 1 ]] && error "subcommand is required"
+
+    case "$1" in
+        -h|--help|help)
+            help
+            exit 0
+            ;;
+        *)
+            SUBCOMMAND="$1"
+            shift
+            ;;
+    esac
+
+    PARENT_SUBCOMMANDS=($@)
+}
+
+generate_subcommand_template() {
+
+    local subcommand="$1"
+    local parent_cmd_index="$2"
+
+    local filename="${subcommand}.sh"
+
+    local cmd_chain="${PARENT_SUBCOMMANDS[@]::${parent_cmd_index}}"
+    [[ -n "$cmd_chain" ]] && cmd_chain="${cmd_chain} "
+    cmd_chain="${cmd_chain}${subcommand}"
+
+    local fn_header="${cmd_chain// /_}"
+    
+    cat >$filename <<EOT
+${fn_header}_short_help() {
+    cat <<EOF
+    ${subcommand}   TODO: short desc
+EOF
+}
+
+${fn_header}_help() {
+    cat <<EOF
+\${ME} ${cmd_chain} - TODO: short desc
+
+SYNOPSIS
+    
+    \${ME} ${cmd_chain} [-h]
+
+DESCRIPTION
+    
+    TODO: long desc
+EOF
+}
+
+${fn_header}_parse_args() {
+    while [[ \$# -gt 0 ]]; do
+        case "\$1" in
+            -h|--help|help)
+                ${fn_header}_help
+                exit 0
+                ;;
+            *)
+                error "${subcommand}" "unrecognized argument \`\$1\`"
+                ;;
+        esac
+    done
+}
+
+do_${fn_header}() {
+    ${fn_header}_parse_args \$@
+}
+EOT
+
+    echo "generated ${PWD}/$filename"
+}
+
+walk_subcommands() {
+
+    local N=$(( $# - 1 ))
+    
+    for i in $(seq 0 $N); do
+
+        local parent="$1"
+
+        # driver for this particular subcommand
+        test -f "${parent}.sh" || generate_subcommand_template "$parent" "$i"
+
+        # holding place for other children subcommands
+        local subcmd_dir="${parent}.d"
+        test -d $subcmd_dir || mkdir -p $subcmd_dir
+        cd $subcmd_dir
+    done
+}
+
+main() {
+    parse_args $@
+    
+    mkdir -p ./subcmds
+    cd ./subcmds
+    
+    # recurse into / make all parental holding dirs
+    walk_subcommands ${PARENT_SUBCOMMANDS[@]}
+
+    # at this point, we have reached our destination directory,
+    # so generate the template for the desired subcommand
+    generate_subcommand_template "$SUBCOMMAND" "${#PARENT_SUBCOMMANDS[@]}"
+}
+
+main $@
