@@ -118,17 +118,26 @@ EOF
 }
 
 ${fn_header}_parse_args() {
-    while [[ \$# -gt 0 ]]; do
-        case "\$1" in
-            -h|--help|help)
-                ${fn_header}_help
-                exit 0
-                ;;
-            *)
-                error "${subcommand}" "unrecognized argument \\\`\$1\\\`"
-                ;;
-        esac
-    done
+
+    # TODO: Replace with default behavior, if applicable
+    [[ \$# -eq 0 ]] && exit 0
+
+    case "\$1" in
+        -h|--help|help)
+            ${fn_header}_help
+            exit 0
+            ;;
+        *)
+            if grep -w -q "\$1" <<< "\$${subcmd_list}[@]}"; then
+                CURRENT_SUBCOMMAND="\$1"
+                shift # past subcommand
+                do_${fn_header}_\${CURRENT_SUBCOMMAND} \$@
+                exit \$?
+            fi
+
+            error "${subcommand}" "unrecognized argument \\\`\$1\\\`"
+            ;;
+    esac
 }
 
 do_${fn_header}() {
