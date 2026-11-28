@@ -174,11 +174,11 @@ generate_driver_template() {
 
 walk_subcommands() {
 
-    local N=$(( $# - 1 ))
+    local N=$(( ${#PARENT_SUBCOMMANDS[@]} - 1 ))
     
     for i in $(seq 0 $N); do
 
-        local parent="$1"
+        local parent="${PARENT_SUBCOMMANDS[$i]}"
 
         # driver for this particular subcommand
         test -f "${parent}.sh" || generate_driver_template "$parent" "$i"
@@ -188,7 +188,6 @@ walk_subcommands() {
         test -d $subcmd_dir || mkdir -p $subcmd_dir
         cd $subcmd_dir
 
-        shift
     done
 }
 
@@ -199,7 +198,7 @@ main() {
     cd ./subcmds
     
     # recurse into / make all parental holding dirs
-    walk_subcommands ${PARENT_SUBCOMMANDS[@]}
+    walk_subcommands
 
     # at this point, we have reached our destination directory,
     # so generate the template for the desired subcommand
