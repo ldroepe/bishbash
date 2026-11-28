@@ -5,12 +5,6 @@ ME=${ME%.*} # strip file extension
 
 source ./utils.sh
 
-error() {
-    local header="error: ${ME}:"
-    echo "${header} $1" >&2
-    exit 1
-}
-
 help() {
     cat <<EOF
 ${ME} - generate a new subcommand template
